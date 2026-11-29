@@ -504,6 +504,7 @@ function renderSignedIn(root, authModule, user) {
     const sentContexts = settings.includeContext ? selectedContexts : [];
     const estimate = estimateTokens(selectedContexts);
     const blocked = settings.includeContext && estimate.tokens > 900000;
+    contextArea.hidden = visibleContexts.length === 0 && attachments.length === 0;
     contextChips.textContent = "";
     visibleContexts.forEach((context) => {
       const chip = makeElement("div", "ai-context-chip");
@@ -555,7 +556,9 @@ function renderSignedIn(root, authModule, user) {
 
     contextStats.classList.toggle("is-warning", estimate.tokens > 600000);
     contextStats.classList.toggle("is-error", blocked);
-    if (!settings.includeContext) {
+    if (!visibleContexts.length) {
+      contextStats.textContent = "";
+    } else if (!settings.includeContext) {
       contextStats.textContent = "Chèn ngữ cảnh đang tắt · đã chọn " +
         selectedContexts.length + " mục (~" +
         estimate.tokens.toLocaleString("vi-VN") + " token).";
@@ -607,6 +610,8 @@ function renderSignedIn(root, authModule, user) {
       attachmentList.appendChild(item);
     });
     attachmentList.hidden = attachments.length === 0;
+    contextArea.hidden = attachments.length === 0 &&
+      contextChips.childElementCount === 0;
   }
 
   function clearAttachments() {
@@ -967,6 +972,18 @@ function renderSignedIn(root, authModule, user) {
     onContextSelectionRequest
   );
 
+  const syncDockSpace = () => {
+    const mobile = window.matchMedia("(max-width: 600px)").matches;
+    const space = mobile ? dock.getBoundingClientRect().height + 12 : 30;
+    list.style.setProperty("--ai-dock-space", Math.ceil(space) + "px");
+  };
+  const dockResizeObserver = typeof ResizeObserver === "function"
+    ? new ResizeObserver(syncDockSpace)
+    : null;
+  if (dockResizeObserver) dockResizeObserver.observe(dock);
+  window.addEventListener("resize", syncDockSpace);
+  syncDockSpace();
+
   chatCleanup = () => {
     unmounted = true;
     if (activeController) activeController.abort();
@@ -978,6 +995,8 @@ function renderSignedIn(root, authModule, user) {
       "labmana:ai-context-selection-request",
       onContextSelectionRequest
     );
+    window.removeEventListener("resize", syncDockSpace);
+    if (dockResizeObserver) dockResizeObserver.disconnect();
     clearAttachments();
     popover.remove();
   };

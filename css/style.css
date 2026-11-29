@@ -796,7 +796,7 @@ body.ai-open #app {
   flex-direction: column;
   gap: 18px;
   overflow-y: auto;
-  padding: 22px 0 30px;
+  padding: 22px 0 var(--ai-dock-space, 30px);
   overscroll-behavior: contain;
 }
 
@@ -932,6 +932,10 @@ body.ai-open #app {
   margin: 0 auto 6px;
   color: var(--muted);
   font-size: .75rem;
+}
+
+.ai-chat-status:empty {
+  display: none;
 }
 
 .ai-chat-status.ai-error {
@@ -1420,6 +1424,109 @@ body.ai-open #app {
 @media (max-width: 419px) {
   .reading-position {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body.ai-open {
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  body.ai-open #app {
+    height: calc(100dvh - var(--top-h) - env(safe-area-inset-top));
+    min-height: 0;
+    overflow: hidden;
+    padding: 12px 12px 4px;
+  }
+
+  body.ai-open .ai-chat {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ai-messages {
+    min-height: 0;
+    padding: 16px 0 var(--ai-dock-space, 210px);
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ai-dock {
+    padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+    border-top: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0),
+      rgba(255, 255, 255, .76) 42%,
+      rgba(255, 255, 255, .94)
+    );
+    pointer-events: none;
+  }
+
+  .ai-dock > .ai-chat-status,
+  .ai-dock > .ai-context-area,
+  .ai-dock > .ai-composer {
+    pointer-events: auto;
+  }
+
+  .ai-context-area {
+    margin-bottom: 6px;
+  }
+
+  .ai-context-chips {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-bottom: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 2px 4px;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ai-context-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ai-context-chip {
+    flex: 0 0 auto;
+    max-width: min(82vw, 360px);
+    scroll-snap-align: start;
+    background: rgba(255, 255, 255, .82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .ai-context-stats {
+    width: fit-content;
+    max-width: 100%;
+    padding: 2px 8px;
+    border: 1px solid rgba(218, 220, 224, .72);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .76);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .ai-composer {
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 4px 18px rgba(32, 33, 36, .12);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .ai-context-parts-menu {
+    max-height: 50dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
