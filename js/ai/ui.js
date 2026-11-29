@@ -370,13 +370,11 @@ function renderSignedIn(root, authModule, user) {
 
   root.className = "ai-chat";
   root.textContent = "";
-  const header = makeElement("div", "ai-chat-header");
   const account = makeElement(
     "p",
     "ai-account",
     user.email || "Đã đăng nhập tài khoản chủ"
   );
-  const headerActions = makeElement("div", "ai-chat-header-actions");
   const settingsControl = makeElement("div", "ai-chat-settings");
   const settingsButton = makeElement("button", "ai-header-icon-btn", "⚙");
   settingsButton.type = "button";
@@ -392,12 +390,13 @@ function renderSignedIn(root, authModule, user) {
   settingsButton.setAttribute("aria-controls", settingsMenu.id);
   const newChat = makeElement("button", "ai-secondary-btn", "Cuộc trò chuyện mới");
   newChat.type = "button";
-  settingsMenu.append(account, newChat);
-  settingsControl.append(settingsButton, settingsMenu);
   const signOut = makeElement("button", "ai-secondary-btn", "Đăng xuất");
   signOut.type = "button";
-  headerActions.append(settingsControl, signOut);
-  header.append(headerActions);
+  settingsMenu.append(account, newChat, signOut);
+  settingsControl.append(settingsButton, settingsMenu);
+  const topbarActions = document.querySelector(".topbar-actions");
+  const aiToggle = document.getElementById("ai-toggle");
+  topbarActions.insertBefore(settingsControl, aiToggle);
 
   const list = makeElement("div", "ai-messages");
   list.setAttribute("role", "log");
@@ -456,7 +455,7 @@ function renderSignedIn(root, authModule, user) {
   popover.hidden = true;
   popover.setAttribute("role", "dialog");
   popover.setAttribute("aria-label", "Cài đặt model và ngữ cảnh");
-  root.append(header, list, dock, popover);
+  root.append(list, dock, popover);
   document.body.appendChild(popover);
 
   let settings = readSettings();
@@ -1003,6 +1002,7 @@ function renderSignedIn(root, authModule, user) {
   chatCleanup = () => {
     unmounted = true;
     if (activeController) activeController.abort();
+    settingsControl.remove();
     document.removeEventListener("pointerdown", closePopoverOnOutsideClick);
     document.removeEventListener("pointerdown", closeAttachmentMenuOnOutsideClick);
     document.removeEventListener("pointerdown", closeSettingsMenuOnOutsideClick);
