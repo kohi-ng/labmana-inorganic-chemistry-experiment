@@ -101,21 +101,19 @@ Trước khi gửi, có thể bỏ dòng `apiKey` khỏi tin nhắn và tự dá
 
 Nếu không muốn gửi các giá trị Firebase qua chat, hãy báo rằng bạn đã điền chúng cục bộ; có thể hướng dẫn kiểm tra mà không cần đọc lại giá trị. Đừng commit cấu hình chứa bất kỳ bí mật server-side nào.
 
-## 7. Thông tin cần chốt để tạo repository riêng
+## 7. Repository riêng và GitHub Pages
 
-Trước khi tạo repository và push mã nguồn, cung cấp:
+Repository LABMANA đã được tạo và đẩy mã nguồn lên:
 
-```text
-GitHub owner (tài khoản hoặc organization):
-Tên repository mong muốn:
-Visibility: private hoặc public:
-Có bật GitHub Pages không:
-Firebase project: dùng lại TheoLab hay project LABMANA riêng:
-```
+- URL: <https://github.com/kohi-ng/labmana-inorganic-chemistry-experiment>
+- Owner: `kohi-ng`
+- Nhánh mặc định: `main`
+- Visibility: **Private**
+- GitHub Pages: chưa bật.
 
-Repository public giúp triển khai GitHub Pages dễ dàng nhưng mọi mã nguồn và Firebase Web App config đều công khai. Repository private giới hạn người xem mã nguồn; việc dùng GitHub Pages trong private repo có thể phụ thuộc gói và thiết lập tài khoản/org. Dù chọn visibility nào, API key phải được giới hạn, chi phí phải có quota/budget phù hợp, Authentication và App Check phải được enforce. Không đẩy repository trước khi rà soát cấu hình và xác nhận không có bí mật.
+Để bật Pages, mở **Settings → Pages**, chọn **Deploy from a branch**, nhánh `main` và thư mục **`/ (root)`**, rồi lưu cấu hình. GitHub Pages cho private repository có thể phụ thuộc gói/tài khoản/org. Nếu muốn công khai repository, hãy chủ động đổi visibility sau khi rà soát toàn bộ nội dung và giới hạn Firebase API key; Firebase Web App config vẫn sẽ hiển thị công khai khi ứng dụng chạy trên web. Không bật Pages trước khi domain được thêm vào Firebase Authorized domains và reCAPTCHA Enterprise.
 
-Thư mục hiện tại chưa có Git repository hoặc remote. Khi có đủ thông tin trên, có thể tạo repository riêng, rà soát danh sách file sẽ đưa lên, khởi tạo Git, commit và push. Cần xác nhận GitHub CLI đang đăng nhập đúng owner; không gửi token GitHub vào chat.
+Không gửi token GitHub vào chat. Để chuyển sang một repository khác trong tương lai, cần chốt GitHub owner, tên repository, visibility và có bật Pages hay không trước khi push.
 
 ## 8. Kiểm tra trước khi public hoặc bật GitHub Pages
 
