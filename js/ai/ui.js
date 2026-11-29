@@ -191,7 +191,7 @@ function renderLogin(root, authModule, error) {
   if (error) showError(root, authErrorMessage(error));
 }
 
-function addMessageRow(list, message, canCopy) {
+function addMessageRow(list, message) {
   const row = makeElement("article", "ai-message " + message.role);
   row.setAttribute("data-role", message.role);
   const body = makeElement("div", "ai-message-body");
@@ -204,24 +204,6 @@ function addMessageRow(list, message, canCopy) {
       files.appendChild(makeElement("span", "ai-message-file", "Tệp · " + name));
     });
     row.appendChild(files);
-  }
-  if (message.role === "assistant" && canCopy) {
-    const copy = makeElement("button", "ai-copy-btn", "Sao chép");
-    copy.type = "button";
-    copy.setAttribute("aria-label", "Sao chép câu trả lời");
-    copy.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(message.text);
-        copy.textContent = "Đã sao chép";
-        window.setTimeout(() => {
-          if (copy.isConnected) copy.textContent = "Sao chép";
-        }, 1400);
-      } catch (_) {
-        const status = list.closest(".ai-chat").querySelector(".ai-chat-status");
-        status.textContent = "Không sao chép được. Hãy chọn và sao chép văn bản thủ công.";
-      }
-    });
-    row.appendChild(copy);
   }
   list.appendChild(row);
   updateMessageBody(body, message);
@@ -395,12 +377,27 @@ function renderSignedIn(root, authModule, user) {
     user.email || "Đã đăng nhập tài khoản chủ"
   );
   const headerActions = makeElement("div", "ai-chat-header-actions");
+  const settingsControl = makeElement("div", "ai-chat-settings");
+  const settingsButton = makeElement("button", "ai-header-icon-btn", "⚙");
+  settingsButton.type = "button";
+  settingsButton.setAttribute("aria-label", "Cài đặt cuộc trò chuyện");
+  settingsButton.setAttribute("aria-haspopup", "dialog");
+  settingsButton.setAttribute("aria-expanded", "false");
+  settingsButton.title = "Cài đặt";
+  const settingsMenu = makeElement("div", "ai-chat-settings-menu");
+  settingsMenu.id = "ai-chat-settings-menu";
+  settingsMenu.hidden = true;
+  settingsMenu.setAttribute("role", "dialog");
+  settingsMenu.setAttribute("aria-label", "Cài đặt cuộc trò chuyện");
+  settingsButton.setAttribute("aria-controls", settingsMenu.id);
   const newChat = makeElement("button", "ai-secondary-btn", "Cuộc trò chuyện mới");
   newChat.type = "button";
+  settingsMenu.append(account, newChat);
+  settingsControl.append(settingsButton, settingsMenu);
   const signOut = makeElement("button", "ai-secondary-btn", "Đăng xuất");
   signOut.type = "button";
-  headerActions.append(newChat, signOut);
-  header.append(account, headerActions);
+  headerActions.append(settingsControl, signOut);
+  header.append(headerActions);
 
   const list = makeElement("div", "ai-messages");
   list.setAttribute("role", "log");
@@ -556,12 +553,8 @@ function renderSignedIn(root, authModule, user) {
 
     contextStats.classList.toggle("is-warning", estimate.tokens > 600000);
     contextStats.classList.toggle("is-error", blocked);
-    if (!visibleContexts.length) {
+    if (!visibleContexts.length || !settings.includeContext) {
       contextStats.textContent = "";
-    } else if (!settings.includeContext) {
-      contextStats.textContent = "Chèn ngữ cảnh đang tắt · đã chọn " +
-        selectedContexts.length + " mục (~" +
-        estimate.tokens.toLocaleString("vi-VN") + " token).";
     } else if (blocked) {
       contextStats.textContent = visibleContexts.length + " mục · khoảng " +
         estimate.tokens.toLocaleString("vi-VN") +
@@ -720,7 +713,7 @@ function renderSignedIn(root, authModule, user) {
       list.appendChild(empty);
       return;
     }
-    messages.forEach((message) => addMessageRow(list, message, message.role === "assistant"));
+    messages.forEach((message) => addMessageRow(list, message));
     list.scrollTop = list.scrollHeight;
   }
 
@@ -787,12 +780,12 @@ function renderSignedIn(root, authModule, user) {
     messages.push(userMessage);
     saveHistory(messages);
     if (list.querySelector(".ai-welcome")) list.textContent = "";
-    addMessageRow(list, userMessage, false);
+    addMessageRow(list, userMessage);
     if (requestAttachments.length) clearAttachments();
 
     const assistantMessage = { role: "assistant", text: "" };
     messages.push(assistantMessage);
-    const assistantRow = addMessageRow(list, assistantMessage, true);
+    const assistantRow = addMessageRow(list, assistantMessage);
     activeAssistantBody = assistantRow.querySelector(".ai-message-content");
     activeController = new AbortController();
     const signal = activeController.signal;
@@ -886,7 +879,15 @@ function renderSignedIn(root, authModule, user) {
       if (!activeController) sendMessage();
     }
   });
+  settingsButton.addEventListener("click", () => {
+    const open = settingsMenu.hidden;
+    settingsMenu.hidden = !open;
+    settingsButton.setAttribute("aria-expanded", String(open));
+    if (open) newChat.focus();
+  });
   newChat.addEventListener("click", () => {
+    settingsMenu.hidden = true;
+    settingsButton.setAttribute("aria-expanded", "false");
     if (activeController) activeController.abort();
     clearAttachments();
     updateComposer();
@@ -902,6 +903,8 @@ function renderSignedIn(root, authModule, user) {
     textarea.focus();
   });
   signOut.addEventListener("click", async () => {
+    settingsMenu.hidden = true;
+    settingsButton.setAttribute("aria-expanded", "false");
     signOut.disabled = true;
     try {
       await authModule.signOutOwner();
@@ -945,6 +948,13 @@ function renderSignedIn(root, authModule, user) {
       attachmentMenu.hidden = true;
     }
   };
+  const closeSettingsMenuOnOutsideClick = (event) => {
+    if (!settingsMenu.contains(event.target) &&
+        !settingsButton.contains(event.target)) {
+      settingsMenu.hidden = true;
+      settingsButton.setAttribute("aria-expanded", "false");
+    }
+  };
   const onContextChange = (event) => {
     if (!event.detail || !Array.isArray(event.detail.ids)) return;
     contextIds = event.detail.ids.slice();
@@ -957,7 +967,12 @@ function renderSignedIn(root, authModule, user) {
     renderContextArea();
   };
   const closePopoverOnEscape = (event) => {
-    if (event.key === "Escape" && !popover.hidden) {
+    if (event.key !== "Escape") return;
+    if (!settingsMenu.hidden) {
+      settingsMenu.hidden = true;
+      settingsButton.setAttribute("aria-expanded", "false");
+      settingsButton.focus();
+    } else if (!popover.hidden) {
       popover.hidden = true;
       modelButton.setAttribute("aria-expanded", "false");
       modelButton.focus();
@@ -965,6 +980,7 @@ function renderSignedIn(root, authModule, user) {
   };
   document.addEventListener("pointerdown", closePopoverOnOutsideClick);
   document.addEventListener("pointerdown", closeAttachmentMenuOnOutsideClick);
+  document.addEventListener("pointerdown", closeSettingsMenuOnOutsideClick);
   window.addEventListener("keydown", closePopoverOnEscape);
   window.addEventListener("labmana:ai-context-change", onContextChange);
   window.addEventListener(
@@ -989,6 +1005,7 @@ function renderSignedIn(root, authModule, user) {
     if (activeController) activeController.abort();
     document.removeEventListener("pointerdown", closePopoverOnOutsideClick);
     document.removeEventListener("pointerdown", closeAttachmentMenuOnOutsideClick);
+    document.removeEventListener("pointerdown", closeSettingsMenuOnOutsideClick);
     window.removeEventListener("keydown", closePopoverOnEscape);
     window.removeEventListener("labmana:ai-context-change", onContextChange);
     window.removeEventListener(

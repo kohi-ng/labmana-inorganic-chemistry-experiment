@@ -783,6 +783,60 @@ body.ai-open #app {
   gap: 8px;
 }
 
+.ai-chat-settings {
+  position: relative;
+}
+
+.ai-header-icon-btn {
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--accent-ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ai-header-icon-btn:hover,
+.ai-header-icon-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+}
+
+.ai-chat-settings-menu {
+  position: fixed;
+  z-index: 85;
+  top: calc(var(--top-h) + env(safe-area-inset-top) + 8px);
+  right: max(12px, calc((100vw - 760px) / 2 + 16px));
+  width: min(280px, calc(100vw - 24px));
+  max-height: min(65dvh, 420px);
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: var(--shadow-3);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ai-chat-settings-menu .ai-account {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  font-size: .75rem;
+}
+
+.ai-chat-settings-menu .ai-secondary-btn {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
 .ai-chat-header .ai-secondary-btn {
   min-height: 44px;
   padding: 6px 10px;
@@ -910,20 +964,6 @@ body.ai-open #app {
   padding-left: 12px;
   border-left: 3px solid var(--line-strong);
   color: var(--muted);
-}
-
-.ai-copy-btn {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  min-height: 44px;
-  padding: 3px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  font-size: .75rem;
-  cursor: pointer;
 }
 
 .ai-chat-status {
@@ -1101,6 +1141,10 @@ body.ai-open #app {
   margin: 0;
   color: var(--muted-2);
   font-size: .6875rem;
+}
+
+.ai-context-stats:empty {
+  display: none;
 }
 
 .ai-context-stats.is-warning {
@@ -1447,12 +1491,25 @@ body.ai-open #app {
     overflow: hidden;
   }
 
+  .ai-chat-header {
+    justify-content: flex-end;
+    padding-bottom: 8px;
+  }
+
+  .ai-chat-header-actions {
+    gap: 6px;
+  }
+
   .ai-messages {
     min-height: 0;
     padding: 16px 0 var(--ai-dock-space, 210px);
     overscroll-behavior-y: contain;
     touch-action: pan-y;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .ai-message {
+    font-size: .94rem;
   }
 
   .ai-dock {

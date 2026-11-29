@@ -109,13 +109,13 @@ Repository LABMANA đã được tạo và đẩy mã nguồn lên:
 - Owner: `kohi-ng`
 - Nhánh mặc định: `main`
 - Visibility: **Private**
-- GitHub Pages: chưa bật.
+- GitHub Pages: đã triển khai thành công tại <https://kohi-ng.github.io/labmana-inorganic-chemistry-experiment/>.
 
-Để bật Pages, mở **Settings → Pages**, chọn **Deploy from a branch**, nhánh `main` và thư mục **`/ (root)`**, rồi lưu cấu hình. GitHub Pages cho private repository có thể phụ thuộc gói/tài khoản/org. Nếu muốn công khai repository, hãy chủ động đổi visibility sau khi rà soát toàn bộ nội dung và giới hạn Firebase API key; Firebase Web App config vẫn sẽ hiển thị công khai khi ứng dụng chạy trên web. Không bật Pages trước khi domain được thêm vào Firebase Authorized domains và reCAPTCHA Enterprise.
+GitHub Pages hiện được cấu hình triển khai từ nhánh `main`, thư mục **`/ (root)`**. Nếu muốn công khai repository, hãy chủ động đổi visibility sau khi rà soát toàn bộ nội dung và giới hạn Firebase API key; Firebase Web App config vẫn sẽ hiển thị công khai khi ứng dụng chạy trên web. Domain triển khai cần có trong Firebase Authorized domains và reCAPTCHA Enterprise.
 
 Không gửi token GitHub vào chat. Để chuyển sang một repository khác trong tương lai, cần chốt GitHub owner, tên repository, visibility và có bật Pages hay không trước khi push.
 
-## 8. Kiểm tra trước khi public hoặc bật GitHub Pages
+## 8. Kiểm tra trước khi public hoặc phát hành thay đổi lớn
 
 - Mở trang đọc và xác nhận 108 câu hỏi vẫn tải được.
 - Trước khi cấu hình Firebase, tab AI phải hiện hướng dẫn thiết lập và không tải Firebase SDK.
@@ -123,4 +123,4 @@ Không gửi token GitHub vào chat. Để chuyển sang một repository khác 
 - Xác nhận tài khoản khác không thể tạo tài khoản mới hoặc dùng AI.
 - Đặt quota/rate limit và billing budget; cảnh báo budget không tự giới hạn chi tiêu.
 - Kiểm tra Git diff/file list để không đưa debug token, private key, email chủ hoặc credential khác lên GitHub.
-- Chỉ bật GitHub Pages sau khi quyết định visibility và kiểm tra domain đã thêm vào Authorized domains và reCAPTCHA.
+- Trước mỗi lần triển khai, xác nhận domain đã có trong Authorized domains và reCAPTCHA, đồng thời rà soát repository không chứa bí mật.
